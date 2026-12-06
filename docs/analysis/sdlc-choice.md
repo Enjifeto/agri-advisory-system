@@ -117,19 +117,19 @@ In practice this is a hybrid:
 
 | Phase | Folder | Approach |
 |---|---|---|
-| 1. Analysis | `01-analysis` | Up front, documented |
-| 2. Design | `02-design` | Up front, documented (UML, rule base, wireframes, architecture) |
-| 3. Database | `03-database` | Iteration 1 |
-| 4. Backend | `04-backend` | Iterations 2 to 4 |
-| 5. Frontend | `05-frontend` | Iterations 3 to 5, alongside the backend |
-| 6. Testing | `06-testing` | Inside every iteration, plus final system test |
-| 7. Documentation | `07-documentation` | Updated during each phase, finalized at the end |
+| 1. Analysis | `docs/analysis` | Up front, documented |
+| 2. Design | `docs/design` | Up front, documented (UML, rule base, wireframes, architecture) |
+| 3. Database | `database` | Iteration 1 |
+| 4. Backend | `apps/api` | Iterations 2 to 4 |
+| 5. Frontend | `apps/web` | Iterations 3 to 5, alongside the backend |
+| 6. Testing | `docs/testing` | Inside every iteration, plus final system test |
+| 7. Documentation | `docs/reports` | Updated during each phase, finalized at the end |
 
 ---
 
 ## 7. Iteration Plan
 
-Each iteration ends with a working, tested feature. Adjust the number of days to your deadline (see `08-progress/daily-plan.md`).
+Each iteration ends with a working, tested feature. Adjust the number of days to your deadline (see `docs/progress/daily-plan.md`).
 
 | Iteration | Goal | Main requirements | Done when |
 |---|---|---|---|
@@ -144,7 +144,7 @@ Each iteration ends with a working, tested feature. Adjust the number of days to
 1. Pick only the requirements listed for that iteration.
 2. Build, then test before moving on.
 3. Commit to Git when the feature works.
-4. Record what was done in `08-progress/daily-log.md`.
+4. Record what was done in `docs/progress/daily-log.md`.
 5. If time runs short, drop Low-priority items first, never the High ones.
 
 ---
@@ -156,7 +156,7 @@ Each iteration ends with a working, tested feature. Adjust the number of days to
 | Scope grows | Keep requirements prioritized; Low-priority and optional items only after all High ones pass |
 | Rules are wrong | Verify the rule base with an expert before and after Iteration 1 |
 | Documentation falls behind | Update the related document at the end of each iteration |
-| Late bugs | Test inside each iteration and keep test cases in `06-testing` |
+| Late bugs | Test inside each iteration and keep test cases in `docs/testing` |
 | Lost work | Commit to Git after each working feature |
 
 ---

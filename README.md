@@ -27,7 +27,7 @@ A web-based, rule-driven system that helps farmers identify crop problems and ge
 
 ## ❓ Problem
 
-Farmers often cannot identify what is wrong with their crops. Many diseases, pests, and nutrient problems look alike, and expert help is slow to reach them. This leads to wrong treatment, delays, and lost harvests. This system gives quick, consistent, expert-based advice at any time. See `01-analysis/problem-statement.md` for details.
+Farmers often cannot identify what is wrong with their crops. Many diseases, pests, and nutrient problems look alike, and expert help is slow to reach them. This leads to wrong treatment, delays, and lost harvests. This system gives quick, consistent, expert-based advice at any time. See `docs/analysis/problem-statement.md` for details.
 
 ## ✨ Features
 
@@ -77,20 +77,27 @@ The system is **rule-based**. It does not use AI or machine learning, so its res
 | Modeling | UML (use case, class, sequence, activity) and ER diagram |
 | Version control | Git |
 
-## 📁 Project Structure
+## Project Structure
 
-```
+```text
 agri-advisory-system/
-├── 01-analysis/        Problem statement, requirements, stakeholders, feasibility, SDLC choice
-├── 02-design/          UML diagrams, rule base, wireframes, architecture
-├── 03-database/        schema.sql, seed-data.sql, queries.sql
-├── 04-backend/         Java REST backend (controller, service, model, repository)
-├── 05-frontend/        Web user interface
-├── 06-testing/         Test plan, test cases, test results
-├── 07-documentation/   Final report, presentation, user manual, screenshots
-└── 08-progress/        Daily plan and daily log
+|-- apps/
+|   |-- api/                 Java/Maven backend
+|   `-- web/                 Browser frontend
+|-- database/
+|   |-- migrations/          Ordered schema changes
+|   |-- seeds/               Sample/reference data
+|   `-- queries/             Useful SQL queries
+|-- docs/
+|   |-- analysis/            Problem, requirements, feasibility
+|   |-- design/              Architecture, rules, UML
+|   |-- testing/             Test plan, cases, results
+|   |-- reports/             User manual, presentation, final report
+|   `-- progress/            Daily plan and log
+`-- README.md
 ```
 
+Each application can grow independently. Keep application-specific automated tests with that application under `apps/api/src/test` or `apps/web`; `docs/testing/` contains project-level test plans and results. Add future database changes as numbered files under `database/migrations/`.
 ## 🚀 Getting Started
 
 ### Prerequisites
@@ -119,13 +126,13 @@ cd agri-advisory-system
 2. Load the tables and sample data:
    ```bash
    # Replace the command with your database client
-   mysql -u [username] -p agri_advisory < 03-database/schema.sql
-   mysql -u [username] -p agri_advisory < 03-database/seed-data.sql
+   mysql -u [username] -p agri_advisory < database/migrations/001_initial_schema.sql
+   mysql -u [username] -p agri_advisory < database/seeds/seed-data.sql
    ```
 
 ### 3. Configure the backend
 
-Open `04-backend/src/main/resources/application.properties` and set your database details:
+Open `apps/api/src/main/resources/application.properties` and set your database details:
 
 ```properties
 # Example. Adjust the keys to match the framework you use.
@@ -140,7 +147,7 @@ server.port=8080
 ### 4. Run the backend
 
 ```bash
-cd 04-backend
+cd apps/api
 mvn clean install
 mvn exec:java        # or: mvn spring-boot:run (if you use Spring Boot)
 ```
@@ -149,16 +156,16 @@ The API should now be available at `http://localhost:8080`.
 
 ### 5. Run the frontend
 
-Open `05-frontend/index.html` in your browser, or serve the folder with a simple local server:
+Open `apps/web/index.html` in your browser, or serve the folder with a simple local server:
 
 ```bash
-cd 05-frontend
+cd apps/web
 python -m http.server 3000
 ```
 
 Then visit `http://localhost:3000`.
 
-*(If you use React: run `npm install` then `npm start` inside `05-frontend` instead.)*
+*(If you use React: run `npm install` then `npm start` inside `apps/web` instead.)*
 
 ### Default test accounts
 
@@ -183,7 +190,7 @@ Then visit `http://localhost:3000`.
 
 ## 🔌 API Overview
 
-> Planned endpoints. The final list is in `02-design/architecture.md`.
+> Planned endpoints. The final list is in `docs/design/architecture.md`.
 
 | Method | Endpoint | Purpose | Access |
 |---|---|---|---|
@@ -200,27 +207,27 @@ Then visit `http://localhost:3000`.
 
 | Document | Location |
 |---|---|
-| Problem statement | `01-analysis/problem-statement.md` |
-| Requirements | `01-analysis/requirements.md` |
-| Stakeholders and users | `01-analysis/stakeholders-and-users.md` |
-| Feasibility study | `01-analysis/feasibility-study.md` |
-| SDLC choice | `01-analysis/sdlc-choice.md` |
-| UML and ER diagrams | `02-design/uml/` |
-| Rule base | `02-design/rules/rule-base.md` |
-| Architecture | `02-design/architecture.md` |
-| Test plan and cases | `06-testing/` |
-| Final report and user manual | `07-documentation/` |
+| Problem statement | `docs/analysis/problem-statement.md` |
+| Requirements | `docs/analysis/requirements.md` |
+| Stakeholders and users | `docs/analysis/stakeholders-and-users.md` |
+| Feasibility study | `docs/analysis/feasibility-study.md` |
+| SDLC choice | `docs/analysis/sdlc-choice.md` |
+| UML and ER diagrams | `docs/design/uml/` |
+| Rule base | `docs/design/rules/rule-base.md` |
+| Architecture | `docs/design/architecture.md` |
+| Test plan and cases | `docs/testing/` |
+| Final report and user manual | `docs/reports/` |
 
 ## 🔄 Development Process
 
-The project follows an **Agile-style iterative approach** with a documented analysis and design phase up front. Work is delivered in short iterations, and each one ends with a tested, working feature. Progress is tracked in `08-progress/`. See `01-analysis/sdlc-choice.md`.
+The project follows an **Agile-style iterative approach** with a documented analysis and design phase up front. Work is delivered in short iterations, and each one ends with a tested, working feature. Progress is tracked in `docs/progress/`. See `docs/analysis/sdlc-choice.md`.
 
 ## 🧪 Testing
 
-Test cases are written from the requirements and recorded in `06-testing/`.
+Test cases are written from the requirements and recorded in `docs/testing/`.
 
 ```bash
-cd 04-backend
+cd apps/api
 mvn test
 ```
 

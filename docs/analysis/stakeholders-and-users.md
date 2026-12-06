@@ -186,7 +186,7 @@ These user characteristics lead to the following design decisions:
 | Farmers (sample) | Short interview or survey on needs; trial of the prototype | Analysis phase and before final delivery |
 | Experts | Interview to confirm rules and advice accuracy | During rule base creation and testing |
 | Instructor | Progress review and feedback | At each phase milestone |
-| Project team | Daily log and short progress check | Daily (see `08-progress/`) |
+| Project team | Daily log and short progress check | Daily (see `docs/progress/`) |
 
 ---
 

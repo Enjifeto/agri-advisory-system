@@ -234,4 +234,4 @@ A client-server web application: browser frontend (HTML/CSS/JavaScript, optional
 2. An expert can add a new rule and see it used in the next analysis without a code change.
 3. An unauthorized user cannot open expert or administrator pages.
 4. Invalid or empty input is rejected with a clear message.
-5. Every High-priority requirement passes its test case in `06-testing/test-cases.md`.
+5. Every High-priority requirement passes its test case in `docs/testing/test-cases.md`.

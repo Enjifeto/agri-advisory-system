@@ -130,16 +130,16 @@ The cash cost is almost zero and the benefits are large for farmers and advisers
 
 | Phase | Folder | Estimated effort |
 |---|---|---|
-| Analysis | `01-analysis` | [X days] |
-| Design (UML, rules, wireframes, architecture) | `02-design` | [X days] |
-| Database | `03-database` | [X days] |
-| Backend | `04-backend` | [X days] |
-| Frontend | `05-frontend` | [X days] |
-| Testing | `06-testing` | [X days] |
-| Documentation and presentation | `07-documentation` | [X days] |
+| Analysis | `docs/analysis` | [X days] |
+| Design (UML, rules, wireframes, architecture) | `docs/design` | [X days] |
+| Database | `database` | [X days] |
+| Backend | `apps/api` | [X days] |
+| Frontend | `apps/web` | [X days] |
+| Testing | `docs/testing` | [X days] |
+| Documentation and presentation | `docs/reports` | [X days] |
 | **Total** | | **[Total days] of [Available days]** |
 
-Fill in the days based on your deadline. The detailed plan is in `08-progress/daily-plan.md`.
+Fill in the days based on your deadline. The detailed plan is in `docs/progress/daily-plan.md`.
 
 ### Schedule Risks and Controls
 
