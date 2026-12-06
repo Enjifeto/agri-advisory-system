@@ -7,9 +7,9 @@
 
 ## 1. Current state and planning assumptions
 
-The repository contains requirements and other planning documents, SQL drafts, UML images, an empty Maven descriptor and architecture/test-plan placeholders, a Java application entry point, and a starter HTML page. Treat implementation as mostly unbuilt until the team inspects the actual files and confirms what is usable. This estimate therefore does not assume that the listed features already work.
+The repository contains requirements and other planning documents, SQL drafts, UML images, and a starter HTML page. A C++17 object-oriented rule matching component is now implemented as a standalone demo; account management, HTTP API, database integration, frontend workflows, and most other features remain to be built. This estimate therefore does not assume that the listed features already work.
 
-Plan for one developer or a small team with Java, SQL, HTML/CSS/JavaScript, and Git experience. The baseline uses the existing Java/Maven backend and browser frontend, a relational database, and a REST/JSON boundary. Choose one database (PostgreSQL or MySQL) and one Java REST framework before implementation; do not try to support both in the first release. Use a manageable expert-reviewed sample knowledge base. No photo diagnosis, machine learning, weather service, mobile app, production hosting, or formal security audit is included.
+Plan for one developer or a small team with C++17/OOP, SQL, HTML/CSS/JavaScript, and Git experience. The baseline uses the C++17 backend, browser frontend, relational database, and REST/JSON boundary. Choose one database (PostgreSQL or MySQL) and one C++ HTTP framework before API implementation; do not try to support both databases in the first release. Use a manageable expert-reviewed sample knowledge base. No photo diagnosis, machine learning, weather service, mobile app, production hosting, or formal security audit is included.
 
 Person-hours are effort, not elapsed calendar time. At 15 focused hours per week, 190-280 hours is about 13-19 weeks; at 25 hours per week, about 8-12 weeks. Parallel work can reduce elapsed time after interface contracts are agreed, but does not remove integration effort.
 
@@ -33,10 +33,10 @@ Profile/password-change refinements, history deletion, advanced filtering, stati
 
 | Phase | Main work and completion evidence | Estimate |
 |---|---|---:|
-| 0. Kickoff and repository audit | Confirm rubric, team roles, database/framework choice, build/run conventions, and usable existing assets. Record decisions and acceptance checklist. | 8-12 h |
+| 0. Kickoff and repository audit | Confirm rubric, team roles, database/HTTP-framework choice, build/run conventions, and usable existing assets. Record decisions and acceptance checklist. | 8-12 h |
 | 1. Requirements and design | Resolve ambiguities; define API payloads/errors, role matrix, schema, rule scoring/tie behavior, wireframes, and data provenance. Update architecture and trace requirements to tests. | 12-18 h |
 | 2. Database foundation | Implement normalized schema, keys/constraints/indexes; ordered initial migration; repeatable sample seed data; documented local setup. Verify clean install and referential integrity. | 12-18 h |
-| 3. Backend foundation and security | Make Maven project build; configure environment-based settings; establish REST/error/validation conventions; implement account lifecycle, authentication, password hashing, role authorization, and service/repository boundaries. | 30-42 h |
+| 3. Backend foundation and security | Extend the CMake project; select and integrate a C++ HTTP framework; establish REST/error/validation conventions; implement account lifecycle, authentication, password hashing, role authorization, and service/repository boundaries. | 30-42 h |
 | 4. Core advisory and knowledge base | Implement crops/symptoms/problems/advice/rules CRUD; validate rule links; implement deterministic match scoring and no-match behavior; persist analysis snapshots/history; enforce farmer ownership and expert/admin access. | 32-46 h |
 | 5. Frontend experience | Build accessible responsive screens for sign-in/registration, crop/symptom selection, result/advice, history/detail, expert knowledge management, and admin user management; connect APIs and handle loading/empty/error states. | 35-50 h |
 | 6. Integration and quality | Run acceptance flows end-to-end; test role boundaries, invalid input, rule matching edge cases, persistence, responsive layout, and database setup; fix defects; record results and known limitations. | 25-38 h |
@@ -62,7 +62,7 @@ Do not build many disconnected screens or endpoints before the vertical slice. A
 | Week | Focus | Exit checkpoint |
 |---|---|---|
 | 1 | Audit, rubric, stack decisions, architecture/API/schema draft | M0 and M1 decisions recorded |
-| 2 | Database migration/seed; Maven app and REST health endpoint; frontend shell | Clean local setup and database connectivity |
+| 2 | Database migration/seed; CMake build and matcher demo; frontend shell | Clean local build and defined integration contract |
 | 3 | Authentication, registration/login, roles, first API integration | Protected endpoint respects roles |
 | 4 | Knowledge-base schema/API and deterministic rule matcher | Seeded analysis returns correct ranked result |
 | 5 | Persist analyses/history; finish farmer analysis and history APIs | M3 backend flow demonstrated |

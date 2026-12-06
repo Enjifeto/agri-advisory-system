@@ -21,7 +21,7 @@ This document explains which Software Development Life Cycle (SDLC) model the pr
 | Requirements | Mostly clear from the start (crop, symptoms, rules, advice, three user roles), but details may change after expert or user feedback. | Needs some flexibility. |
 | Size | Small to medium, with a small team. | Heavy process is unnecessary. |
 | Time | Fixed course deadline. | Needs early, working results. |
-| Technology | Known stack: Java, SQL, HTML/CSS/JavaScript. | Low technical uncertainty. |
+| Technology | Selected stack: C++17/OOP, SQL, HTML/CSS/JavaScript. | Keep the algorithm engine independent to reduce integration risk. |
 | Users | Farmers, experts, administrators. | Feedback is valuable. |
 | Documentation | Course requires analysis and design documents and UML. | Needs a documented process. |
 | Risk | Main risk is rule accuracy and scope growth. | Needs frequent checking and control of scope. |
@@ -120,7 +120,7 @@ In practice this is a hybrid:
 | 1. Analysis | `docs/analysis` | Up front, documented |
 | 2. Design | `docs/design` | Up front, documented (UML, rule base, wireframes, architecture) |
 | 3. Database | `database` | Iteration 1 |
-| 4. Backend | `apps/api` | Iterations 2 to 4 |
+| 4. Backend | `apps/backend-cpp` | Iterations 2 to 4 |
 | 5. Frontend | `apps/web` | Iterations 3 to 5, alongside the backend |
 | 6. Testing | `docs/testing` | Inside every iteration, plus final system test |
 | 7. Documentation | `docs/reports` | Updated during each phase, finalized at the end |

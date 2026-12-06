@@ -49,7 +49,7 @@ To design and develop a web-based system that helps farmers identify crop proble
 - Design the system using UML models (use case, class, sequence, activity) and an ER diagram.
 - Build a knowledge base of crops, symptoms, problems, and advice stored in a relational database.
 - Implement a rule engine that maps selected symptoms to probable problems.
-- Develop a Java REST backend and a web-based user interface.
+- Develop an object-oriented C++ backend and a web-based user interface.
 - Allow experts or administrators to add, update, and delete rules and advice.
 - Store each analysis request so farmers can review their history.
 - Test the system for correctness, usability, and security.
@@ -86,7 +86,7 @@ To design and develop a web-based system that helps farmers identify crop proble
 
 **Constraints**
 - The project must be completed within the course timeline.
-- Technologies: Java (REST backend), HTML/CSS/JavaScript (optionally React), and a relational SQL database.
+- Technologies: C++17 (object-oriented backend and rule engine), HTML/CSS/JavaScript (optionally React), and a relational SQL database.
 - The knowledge base is limited to a selected set of crops and common problems.
 
 **Assumptions**

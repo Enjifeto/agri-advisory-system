@@ -16,7 +16,7 @@ This study checks whether the proposed system can be successfully built and used
 
 ## 2. Project Summary
 
-The system is a web-based, rule-driven application. A farmer selects a crop and the symptoms observed. The system matches them against expert-defined rules and returns the probable problem with treatment and prevention advice. Experts and administrators maintain the knowledge base. The system uses a Java REST backend, an HTML/CSS/JavaScript (optionally React) frontend, and a relational SQL database.
+The system is a web-based, rule-driven application. A farmer selects a crop and the symptoms observed. The system matches them against expert-defined rules and returns the probable problem with treatment and prevention advice. Experts and administrators maintain the knowledge base. The system uses a C++17 object-oriented backend, an HTML/CSS/JavaScript (optionally React) frontend, and a relational SQL database. The rule engine is implemented as a standalone component; API and database integration remain planned work.
 
 ---
 
@@ -28,7 +28,7 @@ The system is a web-based, rule-driven application. A farmer selects a crop and 
 
 | Component | Choice | Available? | Notes |
 |---|---|---|---|
-| Backend | Java (REST) | Yes | Mature language, free tools, large community. Course-aligned. |
+| Backend | C++17 (OOP rule engine and planned REST API) | Yes | Supports explicit data structures and algorithm analysis; CMake and compiler toolchains are available. |
 | Frontend | HTML, CSS, JavaScript (optionally React) | Yes | Runs in any browser, no installation for users. |
 | Database | Relational SQL (e.g., MySQL, PostgreSQL) | Yes | Free, suited to structured crop, symptom, and rule data. |
 | Logic | Rule-based matching | Yes | Simple to implement with database queries and service code. No AI/ML needed. |
@@ -39,7 +39,7 @@ The system is a web-based, rule-driven application. A farmer selects a crop and 
 
 | Skill needed | Level in team | Gap and plan |
 |---|---|---|
-| Java and REST | [Rate yourself] | Learn through course material and tutorials. |
+| C++17, OOP, and REST | [Rate yourself] | Learn through course material and tutorials; keep the matcher independent of the API layer. |
 | SQL and database design | [Rate yourself] | Apply course database knowledge. |
 | HTML/CSS/JavaScript | [Rate yourself] | Start plain, add React only if time allows. |
 | UML and systems analysis | [Rate yourself] | Taught in course. |
@@ -65,7 +65,7 @@ The system is a web-based, rule-driven application. A farmer selects a crop and 
 
 | Item | Cost | Notes |
 |---|---|---|
-| Software (Java JDK, IDE, database, Git, UML tool) | Free | Open-source or free tiers. |
+| Software (C++ compiler, CMake, database, Git, UML tool) | Free | Open-source or free tiers. |
 | Hardware | Existing computers | No purchase needed. |
 | Hosting (development) | Free | Runs on local machine. |
 | Hosting (real deployment, optional) | Low | Small server or free-tier cloud service. |
@@ -133,7 +133,7 @@ The cash cost is almost zero and the benefits are large for farmers and advisers
 | Analysis | `docs/analysis` | [X days] |
 | Design (UML, rules, wireframes, architecture) | `docs/design` | [X days] |
 | Database | `database` | [X days] |
-| Backend | `apps/api` | [X days] |
+| Backend | `apps/backend-cpp` | [X days] |
 | Frontend | `apps/web` | [X days] |
 | Testing | `docs/testing` | [X days] |
 | Documentation and presentation | `docs/reports` | [X days] |

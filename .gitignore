@@ -1,0 +1,23 @@
+# CMake build output
+/build/
+/apps/backend-cpp/build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+
+# Local database and environment configuration
+/data/
+*.sqlite
+*.sqlite3
+*.db
+.env
+.env.*
+!.env.example
+
+# Local executables and compiler output
+*.exe
+*.o
+*.obj
+*.a
+*.dll

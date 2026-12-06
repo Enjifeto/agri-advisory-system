@@ -39,7 +39,7 @@ The system is a web-based, rule-driven application. Farmers select a crop and ob
 ## 2. Overall Description
 
 ### 2.1 System Perspective
-A client-server web application: browser frontend (HTML/CSS/JavaScript, optionally React), Java REST backend, and a relational SQL database.
+A web application with a browser frontend (HTML/CSS/JavaScript, optionally React), a C++17 object-oriented backend/rule engine, and a relational SQL database. An HTTP API adapter is planned for frontend integration.
 
 ### 2.2 User Classes
 
@@ -51,7 +51,7 @@ A client-server web application: browser frontend (HTML/CSS/JavaScript, optional
 
 ### 2.3 Operating Environment
 - Client: any modern web browser on desktop or mobile.
-- Server: Java runtime with a REST framework.
+- Server: C++17 runtime and a REST framework selected during implementation.
 - Database: relational SQL database.
 
 ### 2.4 Assumptions and Dependencies
