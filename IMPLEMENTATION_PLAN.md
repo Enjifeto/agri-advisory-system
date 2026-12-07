@@ -1,99 +1,82 @@
-# Implementation Plan
+# Implementation Plan and Status
+
+Updated 2026-12-06.
 
 ## Current state and architecture
 
-- The selected application stack is a C++17 domain/backend, CMake build, browser client, and SQLite persistence with a REST/JSON boundary planned.
-- `apps/backend-cpp` now contains immutable `DiagnosticRule` objects, validated crop/symptom/problem/advice catalog composition (`DiagnosisEngine`), an inverted symptom-to-rule index, hash-based candidate aggregation, bounded top-k ranking, matched/missing evidence, score percentage, and associated advice.
-- The browser file remains a static HTML shell. No HTTP API, authentication, role system, or functional farmer/expert/admin UI exists yet.
-- C++ SQLite repository code now loads active crops/symptoms/problems/advice/rules, writes analysis/result snapshots transactionally, and lists a farmer's history IDs. Repository tests load the real migration/seeds, analyze, persist, check duplicate handling, and enforce farmer-only history writes/reads.
-- `database/migrations/001_initial_schema.sql` defines SQLite users, knowledge-base, session, and history tables. `database/seeds/seed-data.sql` contains explicitly fictional, conservative examples. The SQL files were loaded together in SQLite and returned 2 crops, 2 rules, and 2 advice records with no foreign-key errors.
-- `apps/backend-cpp/learning` contains isolated examples for arrays/vector, linear/binary search, insertion sort, stack/queue, tree DFS/BFS, and graph DFS/BFS. `DSA_COVERAGE.md` tracks level, purpose, tests, complexity, and status. Linked list is intentionally out of scope.
-- GCC 14.2, SQLite 3.46 CLI/development headers, OpenSSL headers/libs, and Windows HTTP API headers are present. CMake is absent. HTTP/JSON libraries are not installed. MSYS2 package mirror downloads stalled with zero-byte partial files; CMake/Boost/JSON and minimal HTTP/JSON install attempts did not complete. Cache cleanup recovered temp space.
+- `apps/backend-cpp` is a C++17 domain layer and SQLite repository. `DiagnosisEngine` validates the catalog and rule references, builds an inverted symptom-to-rule index, computes matched/missing evidence, and returns deterministic results.
+- Ranking is score fraction descending (`matched required symptoms / total required symptoms`), then matched count descending, then rule ID ascending. Fractions are compared without floating-point arithmetic. No-match is an empty result set, not a fabricated diagnosis.
+- SQLite migration/seeds define users, crops, symptoms, problems, expert advice, rules, sessions, and analysis history. Seeds are explicitly fictional. Repository snapshots are persisted transactionally and history methods enforce farmer ownership.
+- `apps/backend-cpp/src/api_server_windows.cpp` is a native Windows HTTP API server. It implements crop/symptom listing, farmer registration/login/logout, diagnosis persistence, and farmer history. Passwords use random salts and PBKDF2-HMAC-SHA256; sessions use random opaque tokens stored as SHA-256 hashes with expiration.
+- `apps/web` is the responsive farmer browser UI, connected to the server contract. It provides account forms, crop/symptom selection, evidence/advice, no-match referral, history, and loading/error/empty states.
+- `apps/backend-cpp/learning` contains isolated foundational DSA examples; coverage is tracked in `DSA_COVERAGE.md`.
 
-## Milestones and task checklist
+## Milestones
 
-### M0 - Repository assessment and plan
-- [x] Inspect source, docs, SQL, frontend, build tools, and current behavior.
-- [x] Record state, decisions, milestones, blockers, and build/test commands.
+### M0 - Inspect and plan — complete
+- [x] Inspect current files, architecture, database, UI, build configuration, and tests.
+- [x] Record actual status, implementation decisions, and verification.
 
-### M1 - Diagnosis domain and DSA progression
-- [x] Validate catalog IDs and relationships, duplicate rule IDs, crop-specific symptoms, duplicate selected symptoms, unknown input, empty input, and no-match behavior.
-- [x] Return deterministic scores, matched/missing evidence, problem, and advice.
-- [x] Add dependency-free domain and learning tests; direct GCC builds pass.
-- [x] Implement/test foundational DSA examples separately; update `DSA_COVERAGE.md`.
-- [x] Demonstrate fictional advice only; no pesticide/dosage guidance.
+### M1 - Diagnosis engine and DSA — complete
+- [x] Validate crop/symptom/problem/rule relationships and input edge cases.
+- [x] Implement and test inverted-index candidate lookup, deterministic ranking, matched/missing evidence, advice, duplicate symptom handling, and no-match behavior.
+- [x] Add isolated, tested foundational DSA examples and maintain `DSA_COVERAGE.md`.
 
-### M2 - Persistence and REST API
-- [x] Add SQLite schema, foreign keys/indexes, session/history tables, and fictional sample seed records.
-- [x] Smoke-load migration and seeds through SQLite CLI.
-- [x] Add SQLite repository for catalog loading and transactional analysis/history writes.
-- [x] Add repository tests and verify database integration directly with GCC 14.2 and SQLite.
-- [ ] Add HTTP server and JSON request/response handling.
-- [ ] Implement registration/login/logout, established password hashing, opaque expiring sessions, roles, and access-controlled analysis history.
-- [ ] Implement expert knowledge-base management and admin user/role management endpoints.
-- **Blocker:** maintained HTTP/JSON dependencies are not installed and package downloads from configured MSYS2 mirrors stalled. Native Windows HTTP API is available but would make the server Windows-specific and impose HTTP URL ACL setup; select that fallback only if a portable dependency cannot be provided.
+### M2 - Persistence and farmer API — partially complete
+- [x] Add SQLite schema, indexes, fictional seed records, repository loading, transactional snapshots, and farmer history.
+- [x] Add a Windows HTTP API for public catalog lookup and farmer auth/diagnosis/history routes.
+- [x] Hash passwords and session tokens; enforce farmer-only saved analysis/history access in API logic.
+- [x] Wire the farmer UI to API responses; current diagnosis evidence includes symptom names.
+- [ ] Run a live HTTP/auth integration test. This environment returned `HttpInitialize failed: 5` (access denied), so API startup was not verified here.
+- [ ] Add API-specific automated tests and precise HTTP status/error mapping (current validation/auth errors use HTTP 400).
 
-### M3 - Farmer workflow
-- [ ] Implement crop/symptom UI, diagnosis submission, ranked evidence/advice, no-match guidance, and private history.
-- [ ] Add loading/empty/validation/error states, responsive layout, semantic labels, and keyboard support.
-- [ ] Connect UI to the API and verify ownership controls.
+### M3 - Farmer workflow — implemented, end-to-end runtime not verified
+- [x] Create responsive farmer UI, registration/login, crop/symptom selection, ranked results, advice, no-match referral, and history rendering.
+- [x] Add loading, empty, validation, and error states and avoid unsafe HTML insertion.
+- [ ] Verify browser-to-API behavior with a live Windows listener and test a real browser session.
 
-### M4 - Expert/admin workflows
-- [ ] Add validated forms for crop/symptom/problem/advice/rule maintenance.
-- [ ] Add user/role administration and deactivation.
-- [ ] Verify authorization through API requests, not only UI visibility.
+### M4 - Expert/admin workflows — deferred
+- [ ] Add expert-authorized CRUD for crop, symptom, problem, advice, and diagnosis rules.
+- [ ] Add admin-authorized user listing, role management, activation/deactivation, and validation.
+- [ ] Add forms or an appropriately usable staff console and permission tests.
+- Reason for deferral: completing these workflows safely requires validated transactional knowledge-base updates and a broader UI/API test pass. They are not represented as finished.
 
-### M5 - Release verification and documentation
-- [ ] Install/provide build dependencies and run CMake/CTest.
-- [ ] Add API, persistence, authorization, and UI tests when those modules exist.
-- [ ] Document complete setup, configuration, DB initialization, run/test, demo accounts, and real limitations.
-- [ ] Push verified changes after completion, as requested.
+### M5 - Documentation and verification — partial
+- [x] Document build, tests, Windows API setup, environment configuration, fictional seed data, limits, and ranking behavior in README.
+- [x] Keep implementation plan and DSA coverage status accurate.
+- [x] Compile API with strict GCC warnings and run diagnosis, repository, and DSA suites.
+- [ ] Run CMake/CTest and live browser/API integration in an environment with CMake and permission to initialize Windows HTTP API.
+- [ ] Review with agricultural experts before using real knowledge/advice.
 
-## Decisions and assumptions
+## Decisions, assumptions, and blockers
 
-- Preserve C++17/OOP and the matcher; learning-only algorithms remain separate from production.
-- Production ranking: exact `matched/required` fraction descending, matched count descending, then ascending rule ID. Fractions use a continued-fraction comparison, avoiding floating-point ranking and cross-product overflow. UI score is matched/required plus a rounded percentage.
-- Duplicate symptom input is deduplicated. Unknown crop/symptom IDs and empty symptom submissions are validation errors. A valid selection with no matching rule returns an empty result for a clear expert-referral response.
-- Every rule references known crop/problem IDs and symptoms belonging to its crop; problems used by rules need advice.
-- Demo crop/problem/advice records are fictional, clearly labeled, conservative, and contain no chemical/dosage instructions.
-- No real credentials or secrets are stored. A first-admin setup mechanism must use local environment configuration, never a committed password.
-- Do not hand-write an HTTP or general JSON parser merely to avoid dependency installation. Select a supported HTTP/JSON dependency or obtain approval for a platform-specific native server before continuing M2.
+- Preserve C++17/OOP, the current matcher, SQLite, and existing browser client; do not add a new application framework.
+- The HTTP server uses Windows HTTP Server API because portable HTTP/JSON packages could not be installed in this environment. It is Windows-only and intended for local development. Setup requires an HTTP URL ACL for `http://localhost:8080/`; no TLS or public deployment is supported.
+- Bootstrap administrator credentials are supplied through local `AGRI_ADMIN_USERNAME` and `AGRI_ADMIN_PASSWORD` environment variables only when the database has no active admin. No credentials are committed. Admin management routes/UI do not exist yet.
+- API defaults to `data/agri-advisory.sqlite`; `AGRI_DB_PATH` can override the path. It initializes migration and idempotent fictional seed SQL on startup.
+- API/UI do not supply real crop-treatment instructions. The sample advice explicitly says to consult local experts.
+- Known runtime blocker in this session: `HttpInitialize` returned Windows error 5 before the listener could be exercised. No escalation to run the server with elevated rights was attempted.
 
-## Verification commands and current results
+## Verification commands and results
 
-CMake/CTest (configured but not runnable here because CMake is missing):
+Verified on 2026-12-06 using GCC 14.2 / MSYS2 UCRT64:
+
+- API executable compiled with `-std=c++17 -Wall -Wextra -Werror -pedantic`, linking SQLite, OpenSSL Crypto, and Windows HTTP API.
+- Diagnosis tests passed.
+- SQLite repository tests passed, including detailed history reads and farmer-only access checks.
+- DSA learning tests passed.
+- `node --check apps/web/app.js` passed.
+- SQLite migration + seed smoke check previously passed, reporting 2 crops, 2 rules, and 2 advice records.
+- Live server smoke test attempted; startup stopped at `HttpInitialize failed: 5` (access denied).
+- CMake/CTest not run because CMake is unavailable in this environment.
+
+Commands for a complete local Windows verification:
 
 ```powershell
 cmake -S apps/backend-cpp -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
+node --check apps/web/app.js
 ```
 
-Direct diagnosis tests (GCC 14.2):
-
-```powershell
-g++ -std=c++17 -Wall -Wextra -Werror -pedantic -I apps/backend-cpp/include apps/backend-cpp/src/diagnostic_rule.cpp apps/backend-cpp/src/diagnosis_engine.cpp apps/backend-cpp/src/rule_matcher.cpp apps/backend-cpp/tests/test_diagnosis.cpp -o diagnosis_tests.exe
-.\diagnosis_tests.exe
-```
-
-Direct DSA learning tests:
-
-```powershell
-g++ -std=c++17 -Wall -Wextra -Werror -pedantic -I apps/backend-cpp/learning/include apps/backend-cpp/learning/src/dsa_examples.cpp apps/backend-cpp/learning/tests/test_dsa_examples.cpp -o dsa_learning_tests.exe
-.\dsa_learning_tests.exe
-```
-
-Direct SQLite repository test (SQLite development package required):
-
-```powershell
-g++ -std=c++17 -Wall -Wextra -Werror -pedantic -I apps/backend-cpp/include apps/backend-cpp/src/diagnostic_rule.cpp apps/backend-cpp/src/diagnosis_engine.cpp apps/backend-cpp/src/rule_matcher.cpp apps/backend-cpp/src/sqlite_database.cpp apps/backend-cpp/src/sqlite_repository.cpp apps/backend-cpp/tests/test_repository.cpp -lsqlite3 -o repository_tests.exe
-.\repository_tests.exe
-```
-
-SQL smoke check:
-
-```powershell
-sqlite3 :memory: ".read database/migrations/001_initial_schema.sql" ".read database/seeds/seed-data.sql" "PRAGMA foreign_key_check;" "SELECT (SELECT count(*) FROM crops), (SELECT count(*) FROM diagnostic_rules), (SELECT count(*) FROM advice);"
-```
-
-Results on 2026-12-06: diagnosis tests passed; DSA learning tests passed; repository tests passed; C++ demo built and printed ranked scores/evidence/advice; SQL migration+seed loaded and reported `2|2|2`. CMake/CTest and all API/UI behavior remain unverified because those layers are not implemented and CMake/dependencies are unavailable.
+See `README.md` for local API URL ACL, environment, and UI startup instructions.

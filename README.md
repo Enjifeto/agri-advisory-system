@@ -1,80 +1,79 @@
 # Agricultural Problem Analysis and Advisory System
 
-A course project for a transparent, rule-based crop advisory application. The intended application lets a farmer select a crop and observed symptoms, then presents likely problems with the matched and missing symptoms and expert-maintained advice. Experts maintain the knowledge base; administrators manage accounts and roles.
+A course project for a transparent, deterministic, rule-based crop advisory application. Farmers select a crop and observed symptoms; the system ranks matching expert-maintained rules, shows matched and missing required symptoms, and displays the advice attached to each rule. Results are guidance, not a guaranteed diagnosis.
 
-## Current implementation status
+## Current implementation
 
-The repository contains a C++17 diagnosis engine, a SQLite schema/seed dataset, a repository that loads active diagnosis data and persists farmer analysis snapshots, and a static HTML shell. The REST API, authentication, role workflows, and interactive frontend are still being implemented. Do not treat the current demo as a real agronomic diagnosis service.
+- C++17 diagnosis engine with a crop-scoped inverted symptom-to-rule index, deterministic ranking, evidence, and advice.
+- SQLite schema, fictional seed data, and repository for loading the knowledge base and saving farmer-owned history snapshots.
+- Windows-only HTTP API (`apps/backend-cpp/src/api_server_windows.cpp`) for health, crop/symptom lookup, farmer register/login/logout, diagnosis, and farmer history. Passwords use salted PBKDF2-HMAC-SHA256; sessions are opaque, hashed, and expiring.
+- Responsive browser farmer interface in `apps/web`.
+- Isolated, tested foundational DSA examples tracked in `DSA_COVERAGE.md`.
 
-## Technology and design
+Expert knowledge management and administrator account/role management endpoints and screens are not implemented. No production agricultural knowledge is included: all seed content is fictional and deliberately conservative.
 
-- C++17 backend and diagnosis domain, built with CMake.
-- HTML/CSS/JavaScript browser interface.
-- SQLite is the local database. The C++ repository loads the knowledge base and saves analysis snapshots; it is not yet connected to an API or UI.
-- Diagnosis is deterministic and rule-based; it does not use machine learning.
-- The matcher ranks by matched-required-symptom fraction descending, matched count descending, then rule ID ascending. Each result will show matched/missing evidence and a score.
-- DSA examples for learning are kept separate from production logic and tracked in `DSA_COVERAGE.md`.
+## Build
 
-## Repository layout
+Requirements: Windows, C++17 compiler, CMake 3.16+, SQLite development library, and OpenSSL development library. On non-Windows platforms, the diagnosis engine, repository, demo, and tests can build, but the native HTTP API target is not available.
 
-```text
-agri-advisory-system/
-|-- apps/
-|   |-- backend-cpp/       C++ diagnosis engine and API
-|   `-- web/               Browser client
-|-- database/
-|   |-- migrations/        Database schema migrations
-|   |-- seeds/             Fictional demo records
-|   `-- queries/           SQL examples
-|-- docs/                   Analysis, design, testing, reports, progress
-|-- DSA_COVERAGE.md         DSA concept/test/complexity tracking
-|-- IMPLEMENTATION_PLAN.md  Current state, milestones, decisions, verification
-`-- README.md
-```
-
-## Build and run
-
-Requirements: C++17 compiler, CMake 3.16+, SQLite development package, and (for the API) the libraries listed by the backend build configuration.
-
-```bash
-cmake -S apps/backend-cpp -B build
-cmake --build build
-```
-
-Run the demo executable from the build output. The exact executable path depends on the generator (for example, `build/agri_demo` or `build/Debug/agri_demo.exe`). The demo uses fictional in-memory examples. It does not start an API or connect to a database.
-
-The schema and fictional seed records can be inspected separately with SQLite; they are not yet wired into the C++ app:
-
-```bash
-mkdir -p data
-sqlite3 data/agri-advisory.sqlite ".read database/migrations/001_initial_schema.sql" ".read database/seeds/seed-data.sql"
-```
-
-## Tests
-
-```bash
+```powershell
 cmake -S apps/backend-cpp -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-CTest includes the diagnosis-domain suite and the standalone DSA learning suite. The HTTP API is not implemented yet, so these tests do not cover authentication, persistence, roles, or UI integration.
+## Run locally on Windows
 
-The current environment lacks CMake, but both test executables were compiled and run directly with GCC 14.2. Equivalent commands are recorded in `IMPLEMENTATION_PLAN.md`.
+Run once in an elevated PowerShell to grant the current Windows account permission to register the local URL prefix:
 
-## Safety and data
+```powershell
+netsh http add urlacl url=http://localhost:8080/ user="$env:USERDOMAIN\$env:USERNAME"
+```
 
-Any sample knowledge-base content must be clearly marked fictional and conservative. The application must not invent pesticide doses or claim certainty. Real advice must be maintained and reviewed by qualified agricultural experts. No credentials or secrets belong in the repository.
+Open a normal PowerShell in the repository root. Set a local bootstrap admin password in the environment (minimum 12 characters); do not put credentials in source control. This account is for setup only; administrator management workflows are not implemented yet.
 
-## Project documents
+```powershell
+$env:AGRI_ADMIN_USERNAME = "local-admin"
+$env:AGRI_ADMIN_PASSWORD = Read-Host "Set a local demo password"
+# Optional; default is data/agri-advisory.sqlite
+$env:AGRI_DB_PATH = "data/agri-advisory.sqlite"
+.\build\Debug\agri_api.exe
+```
 
-- [Requirements](docs/analysis/requirements.md)
-- [Architecture](docs/design/architecture.md)
-- [DSA design](docs/design/dsa-design.md)
-- [DSA coverage](DSA_COVERAGE.md)
-- [Implementation plan](IMPLEMENTATION_PLAN.md)
-- [Completion estimate](docs/progress/completion-plan.md)
+The API initializes the schema and idempotent fictional seed data when it starts. Start the browser UI in another PowerShell:
 
-## Known limitations
+```powershell
+python -m http.server 3000 --directory apps/web
+```
 
-The project is not yet a deployable app. The schema and fictional seeds exist, and the matching core is tested, but the REST/API layer, database repositories, account and role security, farmer/expert/admin workflows, and frontend integration remain. The diagnosis content is fictional; production advice requires agricultural expert review.
+Visit `http://localhost:3000`. The frontend calls `http://localhost:8080/api`. The `agri_api` executable path may differ by CMake generator (for example `build/agri_api.exe` with a single-configuration generator).
+
+Health check: `http://localhost:8080/health`. This minimal server is for local development only; it has no TLS, production deployment configuration, rate limiting, or expert/admin management interface. Do not expose it to a public network.
+
+## Tests
+
+```powershell
+cmake -S apps/backend-cpp -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+node --check apps/web/app.js
+```
+
+The C++ suites cover diagnosis rules, SQLite persistence/ownership constraints, and isolated DSA examples. The API has been compiled with strict GCC warnings; a live HTTP/authentication integration test is not yet available. Build and test commands/results for the current development environment are recorded in `IMPLEMENTATION_PLAN.md`.
+
+## Data, ranking, and safety
+
+Rules are ranked by matched/required symptom fraction descending, then matched count descending, then rule ID ascending. The ratio comparison avoids floating-point ordering; scores and ties are deterministic. A valid symptom selection with no matching rule returns no results and asks the farmer to consult a qualified agricultural expert. Inputs are validated and repeated symptom IDs are deduplicated.
+
+Seed records are fictional software examples, not agronomic advice. Real treatment and prevention content must be reviewed and maintained by qualified local experts. The application does not generate pesticide recommendations or dosages.
+
+## Repository layout
+
+```text
+apps/backend-cpp/   C++ diagnosis, SQLite repository, tests, DSA learning module, Windows API
+apps/web/           Browser farmer workflow
+database/           SQLite migration, fictional seed data, sample queries
+docs/               Requirements, design, testing, reports, and progress
+DSA_COVERAGE.md     Concept, purpose, implementation, tests, complexity, and status
+IMPLEMENTATION_PLAN.md
+```

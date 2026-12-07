@@ -227,4 +227,35 @@ std::vector<Id> SqliteRepository::history_ids_for_farmer(Id farmer_id) const {
     return ids;
 }
 
+std::vector<AnalysisHistory> SqliteRepository::history_for_farmer(Id farmer_id) const {
+    if (farmer_id <= 0) throw std::invalid_argument("Farmer ID must be positive.");
+    Statement owner(database_.handle(), "SELECT role, active FROM users WHERE id = ?");
+    owner.bind_id(1, farmer_id);
+    if (!owner.next() || owner.text(0) != "FARMER" || sqlite3_column_int(owner.get(), 1) != 1)
+        throw std::invalid_argument("Analysis history is available only to the active farmer account.");
+
+    Statement query(database_.handle(),
+        "SELECT a.id, a.crop_id, a.selected_symptoms_json, a.created_at, "
+        "r.rank, r.problem_id, r.problem_snapshot, r.matched_symptoms_json, "
+        "r.missing_symptoms_json, r.advice_snapshot_json, r.matched_count, "
+        "r.required_count, r.score_percent "
+        "FROM analyses a LEFT JOIN analysis_results r ON r.analysis_id = a.id "
+        "WHERE a.farmer_id = ? ORDER BY a.created_at DESC, a.id DESC, r.rank ASC");
+    query.bind_id(1, farmer_id);
+    std::vector<AnalysisHistory> history;
+    while (query.next()) {
+        const Id analysis_id = query.id(0);
+        if (history.empty() || history.back().id != analysis_id)
+            history.push_back({analysis_id, query.id(1), query.text(2), query.text(3), {}});
+        if (sqlite3_column_type(query.get(), 4) != SQLITE_NULL) {
+            history.back().results.push_back({
+                static_cast<int>(sqlite3_column_int(query.get(), 4)), query.id(5),
+                query.text(6), query.text(7), query.text(8), query.text(9),
+                sqlite3_column_int(query.get(), 10), sqlite3_column_int(query.get(), 11),
+                sqlite3_column_int(query.get(), 12)});
+        }
+    }
+    return history;
+}
+
 }  // namespace agri

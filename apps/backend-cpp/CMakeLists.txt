@@ -37,3 +37,9 @@ target_link_libraries(dsa_learning_demo PRIVATE dsa_learning)
 
 add_executable(agri_demo src/main.cpp)
 target_link_libraries(agri_demo PRIVATE diagnosis_engine)
+
+if(WIN32)
+    find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+    add_executable(agri_api src/api_server_windows.cpp)
+    target_link_libraries(agri_api PRIVATE diagnosis_engine OpenSSL::Crypto httpapi)
+endif()

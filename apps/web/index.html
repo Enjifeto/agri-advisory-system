@@ -1,14 +1,102 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f0">
+  <title>Crop Advisory</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
-
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <a class="brand" href="#main" aria-label="Crop Advisory home">
+      <span class="brand-mark" aria-hidden="true">CA</span>
+      <span>Crop Advisory</span>
+    </a>
+    <nav aria-label="Account">
+      <button id="history-button" class="button button-quiet" type="button" hidden>My history</button>
+      <button id="sign-out-button" class="button button-quiet" type="button" hidden>Sign out</button>
+    </nav>
+  </header>
 
+  <main id="main" class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Rule-based crop guidance</p>
+      <h1 id="page-title">Describe what you see on your crop</h1>
+      <p>Choose a crop and its observed symptoms to see which expert-maintained rules match.</p>
+    </section>
+
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <aside class="safety-note" aria-label="Important guidance">
+      <strong>Guidance, not a guaranteed diagnosis.</strong>
+      Results depend on the available rules. If no rule matches, or you are unsure, consult a qualified local agricultural expert. Do not treat crops based only on this demonstration.
+    </aside>
+
+    <section id="auth-panel" class="panel auth-panel" aria-labelledby="auth-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Farmer account</p>
+          <h2 id="auth-title">Sign in</h2>
+        </div>
+        <button id="auth-mode-button" class="text-button" type="button">Create an account</button>
+      </div>
+      <form id="auth-form" class="form-grid">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required minlength="3" maxlength="80">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="200">
+        <p id="auth-help" class="field-help">Use your farmer account to run an analysis and view your history.</p>
+        <button id="auth-submit" class="button button-primary" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <section id="analysis-panel" class="panel" aria-labelledby="analysis-title" hidden>
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">New analysis</p>
+          <h2 id="analysis-title">Select crop and symptoms</h2>
+        </div>
+      </div>
+      <form id="analysis-form" class="form-grid">
+        <label for="crop-select">Crop</label>
+        <select id="crop-select" name="crop_id" required>
+          <option value="">Loading crops…</option>
+        </select>
+        <fieldset id="symptoms-fieldset" class="symptoms-fieldset" disabled>
+          <legend>Symptoms you observed</legend>
+          <p id="symptoms-help" class="field-help">Choose one or more symptoms that you can observe.</p>
+          <div id="symptoms-list" class="symptom-list"></div>
+        </fieldset>
+        <button id="analyze-button" class="button button-primary" type="submit">Check matching rules</button>
+      </form>
+    </section>
+
+    <section id="results-panel" class="results-panel" aria-labelledby="results-title" aria-live="polite" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Your results</p>
+          <h2 id="results-title">Matching rules</h2>
+        </div>
+      </div>
+      <div id="results-list" class="results-list"></div>
+    </section>
+
+    <section id="history-panel" class="panel" aria-labelledby="history-title" hidden>
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Saved analyses</p>
+          <h2 id="history-title">My history</h2>
+        </div>
+        <button id="close-history-button" class="button button-quiet" type="button">Back to analysis</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Use locally reviewed agricultural guidance for treatment decisions. Sample records, when present, are fictional.</p>
+  </footer>
 </body>
-
 </html>

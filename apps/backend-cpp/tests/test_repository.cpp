@@ -48,6 +48,9 @@ int main() {
           "loads advice text with punctuation");
     const Id analysis_id = repository.save_analysis(1, 1, {10, 12, 12}, results);
     check(analysis_id > 0, "persists analysis with duplicate input deduplicated");
+    const auto detailed_history = repository.history_for_farmer(1);
+    check(detailed_history.size() == 1, "loads farmer history");
+    check(detailed_history[0].results.size() == 2, "loads ranked result snapshots");
     const auto history = repository.history_ids_for_farmer(1);
     check(history.size() == 1 && history.front() == analysis_id, "returns only farmer-owned history IDs");
     rejects([&] { repository.save_analysis(2, 1, {10}, {}); },
@@ -56,6 +59,8 @@ int main() {
             "foreign-crop symptom rejected by persistence layer");
     rejects([&] { repository.history_ids_for_farmer(2); },
             "expert cannot request farmer history");
+    rejects([&] { repository.history_for_farmer(2); },
+            "expert cannot request detailed farmer history");
 
     if (failures) {
         std::cerr << failures << " repository test(s) failed.\n";

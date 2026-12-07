@@ -2,19 +2,19 @@
 
 ## Current architecture
 
-The repository currently contains a static browser UI and a standalone C++17 diagnosis engine. The engine is intentionally independent of HTTP and SQL so its object model and algorithms can be studied and reasoned about separately. The SQL migration and seed files are placeholders and are not yet connected to the executable.
+The repository contains a responsive farmer browser client, a C++17 diagnosis engine, a SQLite repository, and a Windows-only HTTP API adapter. The adapter connects farmer authentication, crop/symptom lookup, analysis, and history requests to the SQLite/domain layers. Expert knowledge management and administrator account management are not implemented.
 
 ```text
 Browser UI (apps/web)
-        |  future REST/JSON API
+        |  REST/JSON API (Windows HTTP API adapter)
         v
-C++ application/API layer (planned)
+C++ application/API layer (partially implemented)
         |
         +--> Diagnosis domain (implemented)
         |      DiagnosticRule -> RuleMatcher -> ranked RuleMatch results
         |
-        +--> Repository/database adapter (planned)
-               relational database
+        +--> SQLite repository (implemented)
+               local SQLite database
 ```
 
 ## C++ object model
