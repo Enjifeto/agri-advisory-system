@@ -4,13 +4,13 @@ A course project for a transparent, rule-based crop advisory application. The in
 
 ## Current implementation status
 
-The repository currently contains a C++17 diagnosis-matching prototype and a static HTML shell. The matching engine demonstrates object-oriented rules, an inverted index, hash-based candidate aggregation, and bounded top-k ranking. The REST API, persistent database integration, authentication, role workflows, and interactive frontend are still being implemented. The SQL files are not yet a usable database setup. Do not treat the prototype as a real agronomic diagnosis service.
+The repository contains a C++17 diagnosis engine, a SQLite schema/seed dataset, a repository that loads active diagnosis data and persists farmer analysis snapshots, and a static HTML shell. The REST API, authentication, role workflows, and interactive frontend are still being implemented. Do not treat the current demo as a real agronomic diagnosis service.
 
 ## Technology and design
 
 - C++17 backend and diagnosis domain, built with CMake.
 - HTML/CSS/JavaScript browser interface.
-- SQLite is the planned local database. An initial schema and fictional seed dataset are present, but application code does not load or persist them yet.
+- SQLite is the local database. The C++ repository loads the knowledge base and saves analysis snapshots; it is not yet connected to an API or UI.
 - Diagnosis is deterministic and rule-based; it does not use machine learning.
 - The matcher ranks by matched-required-symptom fraction descending, matched count descending, then rule ID ascending. Each result will show matched/missing evidence and a score.
 - DSA examples for learning are kept separate from production logic and tracked in `DSA_COVERAGE.md`.
